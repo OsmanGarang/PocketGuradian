@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PocketGuardian - AI Budgeting App for Students</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #06101f;
+      --panel: rgba(11, 22, 38, 0.92);
+      --panel-soft: rgba(255, 255, 255, 0.055);
+      --line: rgba(148, 163, 184, 0.2);
+      --text: #edf7ff;
+      --muted: #9fb0c3;
+      --blue: #38bdf8;
+      --cyan: #22d3ee;
+      --green: #22c55e;
+      --yellow: #facc15;
+      --red: #fb7185;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Arial, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 16% 10%, rgba(56, 189, 248, 0.18), transparent 28%),
+        radial-gradient(circle at 86% 18%, rgba(34, 197, 94, 0.12), transparent 28%),
+        linear-gradient(135deg, #06101f 0%, #0d1728 48%, #06131c 100%);
+      color: var(--text);
+      padding: 24px;
+    }
+
+    .app {
+      width: min(100%, 1160px);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 0.85fr 1.35fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: 0 26px 80px rgba(0, 0, 0, 0.38);
+      backdrop-filter: blur(18px);
+    }
+
+    .intro {
+      min-height: calc(100vh - 48px);
+      padding: 34px;
+      position: sticky;
+      top: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .brand-mark {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--blue), var(--green));
+      color: #03111d;
+      font-size: 1.35rem;
+      font-weight: 900;
+      box-shadow: 0 18px 42px rgba(56, 189, 248, 0.24);
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 4.4rem);
+      line-height: 0.96;
+      letter-spacing: 0;
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      font-size: clamp(1.45rem, 3vw, 2rem);
+      margin-bottom: 8px;
+    }
+
+    h3 {
+      font-size: 1.02rem;
+      margin-bottom: 14px;
+    }
+
+    .subtitle,
+    .helper-text,
+    .small-text {
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .subtitle {
+      max-width: 440px;
+    }
+
+    .hero-stats {
+      display: grid;
+      gap: 10px;
+      margin-top: 32px;
+    }
+
+    .hero-stat,
+    .metric-card,
+    .daily-card,
+    .insight-box,
+    .score-box,
+    .badge-panel,
+    .alert-box {
+      background: var(--panel-soft);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+    }
+
+    .hero-stat {
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .hero-stat strong {
+      color: var(--cyan);
+      font-size: 1.1rem;
+    }
+
+    .main-card {
+      padding: 30px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: flex-start;
+      margin-bottom: 24px;
+    }
+
+    .streak-pill {
+      flex: 0 0 auto;
+      border-radius: 999px;
+      padding: 10px 14px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      color: #e0f7ff;
+      font-size: 0.88rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .input-group {
+      margin-bottom: 18px;
+    }
+
+    .allocation-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .allocation-field {
+      min-width: 0;
+    }
+
+    .allocation-field input {
+      min-height: 48px;
+      padding: 0 12px;
+      text-align: center;
+      font-weight: 900;
+    }
+
+    .allocation-field label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+
+    label {
+      display: block;
+      color: #d8e7f2;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .currency {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--cyan);
+      font-weight: 900;
+    }
+
+    input {
+      width: 100%;
+      min-height: 58px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 18px;
+      background: rgba(4, 12, 22, 0.74);
+      color: #ffffff;
+      font-size: 1.05rem;
+      padding: 0 18px 0 58px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.13);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    button {
+      min-height: 52px;
+      border: 0;
+      border-radius: 16px;
+      cursor: pointer;
+      font-weight: 900;
+      font-size: 0.96rem;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, var(--blue), var(--green));
+      color: #03111d;
+      padding: 0 22px;
+    }
+
+    .secondary-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #dbeafe;
+      padding: 0 18px;
+    }
+
+    .secondary-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .message,
+    .alerts {
+      display: none;
+    }
+
+    .message.show,
+    .alerts.show {
+      display: block;
+    }
+
+    .message {
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      line-height: 1.5;
+      font-weight: 800;
+    }
+
+    .message.error {
+      color: #fecaca;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+    }
+
+    .alert-box {
+      color: #ffe4e6;
+      background: rgba(251, 113, 133, 0.12);
+      border-color: rgba(251, 113, 133, 0.26);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      line-height: 1.45;
+      font-weight: 800;
+    }
+
+    .results {
+      display: none;
+      animation: fadeUp 0.55s ease both;
+    }
+
+    .results.show {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .breakdown-grid,
+    .daily-grid {
+      grid-template-columns: repeat(2, 1fr);
+      margin-bottom: 16px;
+    }
+
+    .metric-card,
+    .daily-card {
+      padding: 18px;
+    }
+
+    .card-topline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #c8d8e4;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    .icon {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.11);
+      font-size: 1.18rem;
+    }
+
+    .amount {
+      color: #ffffff;
+      font-size: clamp(1.3rem, 4vw, 1.78rem);
+      font-weight: 900;
+      overflow-wrap: anywhere;
+    }
+
+    .percent {
+      color: #8fa4b5;
+      font-size: 0.82rem;
+      margin-top: 4px;
+    }
+
+    .section-block {
+      margin-top: 18px;
+    }
+
+    .section-label {
+      color: var(--cyan);
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .daily-total {
+      margin-bottom: 12px;
+      padding: 18px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(34, 197, 94, 0.12));
+      border: 1px solid rgba(56, 189, 248, 0.18);
+    }
+
+    .daily-total .amount {
+      margin-top: 6px;
+      font-size: clamp(1.8rem, 6vw, 2.55rem);
+    }
+
+    .persona-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .persona-badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 9px 13px;
+      font-weight: 900;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .persona-risk {
+      color: #ffe4e6;
+      background: rgba(251, 113, 133, 0.14);
+    }
+
+    .persona-balanced {
+      color: #fef9c3;
+      background: rgba(250, 204, 21, 0.14);
+    }
+
+    .persona-investor {
+      color: #dcfce7;
+      background: rgba(34, 197, 94, 0.14);
+    }
+
+    .score-box,
+    .insight-box,
+    .badge-panel {
+      padding: 20px;
+      margin-top: 12px;
+    }
+
+    .score-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    .score-value {
+      color: #ffffff;
+      font-size: clamp(2rem, 7vw, 3rem);
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .score-track {
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .score-fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--red);
+      transition: width 0.75s ease, background 0.3s ease;
+    }
+
+    .insight-text {
+      color: #d7e4ec;
+      line-height: 1.65;
+    }
+
+    .badge-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge {
+      border-radius: 999px;
+      padding: 10px 13px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      color: #e0f7ff;
+      font-weight: 900;
+      font-size: 0.9rem;
+    }
+
+    .empty-badge {
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 900px) {
+      body {
+        padding: 14px;
+      }
+
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .intro {
+        position: static;
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .intro,
+      .main-card {
+        padding: 22px;
+        border-radius: 20px;
+      }
+
+      .card-header,
+      .score-header {
+        display: block;
+      }
+
+      .streak-pill {
+        display: inline-flex;
+        margin-top: 14px;
+      }
+
+      .hero-stat,
+      .actions,
+      .allocation-grid,
+      .breakdown-grid,
+      .daily-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        display: grid;
+      }
+
+      .secondary-btn {
+        width: 100%;
+      }
+
+      .score-value {
+        margin-top: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="panel intro" aria-label="PocketGuardian overview">
+      <div>
+        <div class="brand-mark" aria-hidden="true">PG</div>
+        <h1>PocketGuardian</h1>
+        <p class="subtitle">
+          A smarter student budgeting MVP that turns monthly allowance into daily limits, savings motivation, spending alerts, and rule-based AI money guidance.
+        </p>
+      </div>
+
+      <div class="hero-stats" aria-label="Core budget rules">
+        <div class="hero-stat">
+          <span class="small-text">Budget split</span>
+          <strong>40 / 30 / 20 / 10</strong>
+        </div>
+        <div class="hero-stat">
+          <span class="small-text">Daily planning</span>
+          <strong>Monthly / 30</strong>
+        </div>
+        <div class="hero-stat">
+          <span class="small-text">Local streaks</span>
+          <strong id="heroStreak">0 days</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel main-card" aria-label="Budget calculator">
+      <div class="card-header">
+        <div>
+          <h2>AI Budgeting App for Students</h2>
+          <p class="helper-text">Enter your monthly allowance to generate a full student budget, daily spending guide, persona, badges, and downloadable report.</p>
+        </div>
+        <div class="streak-pill" id="streakPill">🔥 Current Saving Streak: 0 days</div>
+      </div>
+
+      <form id="budgetForm">
+        <div class="input-group">
+          <label for="allowance">Monthly Allowance (RM)</label>
+          <div class="input-wrap">
+            <span class="currency">RM</span>
+            <input type="number" id="allowance" min="1" step="0.01" placeholder="e.g. 1200" required>
+          </div>
+        </div>
+
+        <div class="allocation-grid" aria-label="Budget allocation percentages">
+          <div class="allocation-field">
+            <label for="foodPercent">Food %</label>
+            <input type="number" id="foodPercent" min="0" max="100" step="1" value="40">
+          </div>
+
+          <div class="allocation-field">
+            <label for="lifestylePercent">Lifestyle %</label>
+            <input type="number" id="lifestylePercent" min="0" max="100" step="1" value="30">
+          </div>
+
+          <div class="allocation-field">
+            <label for="savingsPercent">Savings %</label>
+            <input type="number" id="savingsPercent" min="0" max="100" step="1" value="20">
+          </div>
+
+          <div class="allocation-field">
+            <label for="emergencyPercent">Emergency %</label>
+            <input type="number" id="emergencyPercent" min="0" max="100" step="1" value="10">
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="primary-btn" type="submit">Generate My Budget</button>
+          <button class="secondary-btn" type="button" id="downloadBtn" disabled>Download Report</button>
+          <button class="secondary-btn" type="button" id="resetBtn">Reset</button>
+        </div>
+      </form>
+
+      <div id="message" class="message" role="alert"></div>
+      <div id="alerts" class="alerts" aria-live="polite"></div>
+
+      <section id="results" class="results" aria-live="polite">
+        <div class="section-block">
+          <p class="section-label">Monthly Breakdown</p>
+          <div class="grid breakdown-grid">
+            <article class="metric-card">
+              <div class="card-topline"><span class="icon">🍔</span> Food</div>
+              <p class="amount" id="foodAmount">RM 0.00</p>
+              <p class="percent">40% of monthly allowance</p>
+            </article>
+
+            <article class="metric-card">
+              <div class="card-topline"><span class="icon">🎮</span> Lifestyle</div>
+              <p class="amount" id="lifestyleAmount">RM 0.00</p>
+              <p class="percent">30% of monthly allowance</p>
+            </article>
+
+            <article class="metric-card">
+              <div class="card-topline"><span class="icon">💰</span> Savings</div>
+              <p class="amount" id="savingsAmount">RM 0.00</p>
+              <p class="percent">20% of monthly allowance</p>
+            </article>
+
+            <article class="metric-card">
+              <div class="card-topline"><span class="icon">🛡</span> Emergency Fund</div>
+              <p class="amount" id="emergencyAmount">RM 0.00</p>
+              <p class="percent">10% of monthly allowance</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <p class="section-label">Daily Budget System</p>
+          <div class="daily-total">
+            <p class="small-text">Recommended total daily budget</p>
+            <p class="amount" id="dailyTotal">RM 0.00</p>
+          </div>
+
+          <div class="grid daily-grid">
+            <article class="daily-card">
+              <div class="card-topline"><span class="icon">🍔</span> Daily Food</div>
+              <p class="amount" id="dailyFood">RM 0.00</p>
+            </article>
+
+            <article class="daily-card">
+              <div class="card-topline"><span class="icon">🎮</span> Daily Lifestyle</div>
+              <p class="amount" id="dailyLifestyle">RM 0.00</p>
+            </article>
+
+            <article class="daily-card">
+              <div class="card-topline"><span class="icon">💰</span> Daily Savings</div>
+              <p class="amount" id="dailySavings">RM 0.00</p>
+            </article>
+
+            <article class="daily-card">
+              <div class="card-topline"><span class="icon">🛡</span> Daily Emergency</div>
+              <p class="amount" id="dailyEmergency">RM 0.00</p>
+            </article>
+          </div>
+        </div>
+
+        <article class="score-box">
+          <div class="persona-row">
+            <p class="section-label">AI Budget Persona</p>
+            <span class="persona-badge" id="personaBadge">Balanced Spender</span>
+          </div>
+
+          <div class="score-header">
+            <div>
+              <h3>Saving Score</h3>
+              <p class="small-text" id="scoreMessage">Your score will appear here.</p>
+            </div>
+            <p class="score-value" id="savingScore">0%</p>
+          </div>
+
+          <div class="score-track" aria-hidden="true">
+            <div class="score-fill" id="scoreFill"></div>
+          </div>
+        </article>
+
+        <article class="insight-box">
+          <p class="section-label">Smart AI Insight</p>
+          <p class="insight-text" id="aiInsight">Your advice will appear here.</p>
+        </article>
+
+        <article class="badge-panel">
+          <p class="section-label">Unlocked Badges</p>
+          <div class="badge-list" id="badgeList">
+            <p class="empty-badge">Generate your first budget to unlock badges.</p>
+          </div>
+        </article>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const budgetForm = document.getElementById("budgetForm");
+    const allowanceInput = document.getElementById("allowance");
+    const foodPercentInput = document.getElementById("foodPercent");
+    const lifestylePercentInput = document.getElementById("lifestylePercent");
+    const savingsPercentInput = document.getElementById("savingsPercent");
+    const emergencyPercentInput = document.getElementById("emergencyPercent");
+    const resetBtn = document.getElementById("resetBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const message = document.getElementById("message");
+    const alerts = document.getElementById("alerts");
+    const results = document.getElementById("results");
+
+    const heroStreak = document.getElementById("heroStreak");
+    const streakPill = document.getElementById("streakPill");
+    const foodAmount = document.getElementById("foodAmount");
+    const lifestyleAmount = document.getElementById("lifestyleAmount");
+    const savingsAmount = document.getElementById("savingsAmount");
+    const emergencyAmount = document.getElementById("emergencyAmount");
+    const dailyTotal = document.getElementById("dailyTotal");
+    const dailyFood = document.getElementById("dailyFood");
+    const dailyLifestyle = document.getElementById("dailyLifestyle");
+    const dailySavings = document.getElementById("dailySavings");
+    const dailyEmergency = document.getElementById("dailyEmergency");
+    const aiInsight = document.getElementById("aiInsight");
+    const savingScore = document.getElementById("savingScore");
+    const scoreFill = document.getElementById("scoreFill");
+    const scoreMessage = document.getElementById("scoreMessage");
+    const personaBadge = document.getElementById("personaBadge");
+    const badgeList = document.getElementById("badgeList");
+
+    const STORAGE_KEYS = {
+      streak: "pocketGuardianSavingStreak",
+      calculated: "pocketGuardianFirstCalculation"
+    };
+
+    let latestReport = null;
+
+    function getStoredNumber(key) {
+      return Number(localStorage.getItem(key)) || 0;
+    }
+
+    function formatRM(value) {
+      return `RM ${value.toFixed(2)}`;
+    }
+
+    function showError(text) {
+      message.textContent = text;
+      message.className = "message error show";
+    }
+
+    function hideError() {
+      message.textContent = "";
+      message.className = "message";
+    }
+
+    function updateStreakDisplay(streak) {
+      heroStreak.textContent = `${streak} days`;
+      streakPill.textContent = `🔥 Current Saving Streak: ${streak} days`;
+    }
+
+    function getPersona(score) {
+      if (score <= 30) {
+        return {
+          name: "High Risk Spender",
+          className: "persona-risk",
+          message: "Needs improvement"
+        };
+      }
+
+      if (score <= 60) {
+        return {
+          name: "Balanced Spender",
+          className: "persona-balanced",
+          message: "Good effort"
+        };
+      }
+
+      return {
+        name: "Future Investor",
+        className: "persona-investor",
+        message: "Excellent saver!"
+      };
+    }
+
+    function getScoreColor(score) {
+      if (score <= 30) {
+        return "var(--red)";
+      }
+
+      if (score <= 60) {
+        return "var(--yellow)";
+      }
+
+      return "var(--green)";
+    }
+
+    function getAiInsight(score) {
+      if (score < 15) {
+        return "PocketGuardian detects a high-risk savings pattern. Reduce lifestyle spending first, then move that money directly into savings before spending decisions begin.";
+      }
+
+      if (score <= 60) {
+        return "Your budget is balanced. Keep the same saving rhythm for the next few weeks and avoid upgrading lifestyle spending when extra cash appears.";
+      }
+
+      return "Strong saving behavior detected. Start thinking like an investor by building an emergency base first, then learning simple low-risk investing concepts.";
+    }
+
+    function buildWarnings(foodPercent, lifestylePercent, savingsPercent) {
+      const warnings = [];
+
+      if (lifestylePercent > 35) {
+        warnings.push("Lifestyle spending is above 35%. Review entertainment, shopping, subscriptions, and impulse purchases.");
+      }
+
+      if (savingsPercent < 15) {
+        warnings.push("High risk: low savings. Your savings rate is below 15%, which leaves little room for future goals.");
+      }
+
+      if (foodPercent > 45) {
+        warnings.push("Food spending is above 45%. Try cooking at home or meal planning to reduce daily costs.");
+      }
+
+      return warnings;
+    }
+
+    function renderWarnings(warnings) {
+      alerts.innerHTML = "";
+
+      if (warnings.length === 0) {
+        alerts.className = "alerts";
+        return;
+      }
+
+      warnings.forEach(function (warning) {
+        const box = document.createElement("div");
+        box.className = "alert-box";
+        box.textContent = warning;
+        alerts.appendChild(box);
+      });
+
+      alerts.className = "alerts show";
+    }
+
+    function getBadges(streak, savings) {
+      const hasCalculated = localStorage.getItem(STORAGE_KEYS.calculated) === "true";
+      const badges = [];
+
+      if (hasCalculated) {
+        badges.push("💰 Starter Saver");
+      }
+
+      if (streak >= 3) {
+        badges.push("🔥 Consistent Saver");
+      }
+
+      if (streak >= 7) {
+        badges.push("🏦 Money Builder");
+      }
+
+      if (savings > 500) {
+        badges.push("💎 Big Saver");
+      }
+
+      return badges;
+    }
+
+    function renderBadges(badges) {
+      badgeList.innerHTML = "";
+
+      if (badges.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "empty-badge";
+        empty.textContent = "No badges unlocked yet.";
+        badgeList.appendChild(empty);
+        return;
+      }
+
+      badges.forEach(function (badgeText) {
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = badgeText;
+        badgeList.appendChild(badge);
+      });
+    }
+
+    function downloadReport() {
+      if (!latestReport) {
+        return;
+      }
+
+      const reportText = [
+        "PocketGuardian Budget Report",
+        "============================",
+        `Income: ${formatRM(latestReport.income)}`,
+        "",
+        "Monthly Breakdown",
+        `Food: ${formatRM(latestReport.food)}`,
+        `Lifestyle: ${formatRM(latestReport.lifestyle)}`,
+        `Savings: ${formatRM(latestReport.savings)}`,
+        `Emergency Fund: ${formatRM(latestReport.emergency)}`,
+        "",
+        "Daily Budget",
+        `Total Daily Budget: ${formatRM(latestReport.dailyBudget)}`,
+        `Daily Food: ${formatRM(latestReport.dailyFood)}`,
+        `Daily Lifestyle: ${formatRM(latestReport.dailyLifestyle)}`,
+        `Daily Savings: ${formatRM(latestReport.dailySavings)}`,
+        `Daily Emergency Fund: ${formatRM(latestReport.dailyEmergency)}`,
+        "",
+        `Savings Score: ${Math.round(latestReport.score)}%`,
+        `Persona: ${latestReport.persona}`,
+        `Saving Streak: ${latestReport.streak} days`
+      ].join("\n");
+
+      const blob = new Blob([reportText], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = "pocketguardian-budget-report.txt";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function calculateBudget(event) {
+      event.preventDefault();
+
+      const income = Number(allowanceInput.value);
+      const foodPercent = Number(foodPercentInput.value);
+      const lifestylePercent = Number(lifestylePercentInput.value);
+      const savingsPercent = Number(savingsPercentInput.value);
+      const emergencyPercent = Number(emergencyPercentInput.value);
+      const totalPercent = foodPercent + lifestylePercent + savingsPercent + emergencyPercent;
+
+      if (!income || income <= 0) {
+        results.classList.remove("show");
+        renderWarnings([]);
+        downloadBtn.disabled = true;
+        latestReport = null;
+        showError("Please enter a valid monthly allowance.");
+        return;
+      }
+
+      if (
+        foodPercent < 0 ||
+        lifestylePercent < 0 ||
+        savingsPercent < 0 ||
+        emergencyPercent < 0 ||
+        totalPercent !== 100
+      ) {
+        results.classList.remove("show");
+        renderWarnings([]);
+        downloadBtn.disabled = true;
+        latestReport = null;
+        showError("Please make sure all budget percentages are positive and add up to 100%.");
+        return;
+      }
+
+      hideError();
+      localStorage.setItem(STORAGE_KEYS.calculated, "true");
+      const food = income * (foodPercent / 100);
+      const lifestyle = income * (lifestylePercent / 100);
+      const savings = income * (savingsPercent / 100);
+      const emergency = income * (emergencyPercent / 100);
+      const dailyBudget = income / 30;
+      const score = (savings / income) * 100;
+      const persona = getPersona(score);
+
+      const savingTarget = income * 0.15;
+      let streak = getStoredNumber(STORAGE_KEYS.streak);
+
+      if (savings > savingTarget) {
+        streak += 1;
+      } else {
+        streak = 0;
+      }
+
+      localStorage.setItem(STORAGE_KEYS.streak, String(streak));
+      updateStreakDisplay(streak);
+
+      foodAmount.textContent = formatRM(food);
+      lifestyleAmount.textContent = formatRM(lifestyle);
+      savingsAmount.textContent = formatRM(savings);
+      emergencyAmount.textContent = formatRM(emergency);
+
+      foodAmount.nextElementSibling.textContent = `${foodPercent}% of monthly allowance`;
+      lifestyleAmount.nextElementSibling.textContent = `${lifestylePercent}% of monthly allowance`;
+      savingsAmount.nextElementSibling.textContent = `${savingsPercent}% of monthly allowance`;
+      emergencyAmount.nextElementSibling.textContent = `${emergencyPercent}% of monthly allowance`;
+
+      dailyTotal.textContent = formatRM(dailyBudget);
+      dailyFood.textContent = formatRM(food / 30);
+      dailyLifestyle.textContent = formatRM(lifestyle / 30);
+      dailySavings.textContent = formatRM(savings / 30);
+      dailyEmergency.textContent = formatRM(emergency / 30);
+
+      savingScore.textContent = `${Math.round(score)}%`;
+      scoreMessage.textContent = persona.message;
+      personaBadge.textContent = persona.name;
+      personaBadge.className = `persona-badge ${persona.className}`;
+      aiInsight.textContent = getAiInsight(score);
+
+      renderWarnings(buildWarnings(foodPercent, lifestylePercent, savingsPercent));
+      renderBadges(getBadges(streak, savings));
+
+      latestReport = {
+        income,
+        food,
+        lifestyle,
+        savings,
+        emergency,
+        dailyBudget,
+        dailyFood: food / 30,
+        dailyLifestyle: lifestyle / 30,
+        dailySavings: savings / 30,
+        dailyEmergency: emergency / 30,
+        score,
+        persona: persona.name,
+        streak
+      };
+
+      downloadBtn.disabled = false;
+      results.classList.remove("show");
+      scoreFill.style.width = "0";
+
+      setTimeout(function () {
+        results.classList.add("show");
+        scoreFill.style.background = getScoreColor(score);
+        scoreFill.style.width = `${Math.min(score, 100)}%`;
+      }, 60);
+    }
+
+    function resetApp() {
+      allowanceInput.value = "";
+      foodPercentInput.value = "40";
+      lifestylePercentInput.value = "30";
+      savingsPercentInput.value = "20";
+      emergencyPercentInput.value = "10";
+      hideError();
+      renderWarnings([]);
+      results.classList.remove("show");
+      scoreFill.style.width = "0";
+      downloadBtn.disabled = true;
+      latestReport = null;
+      allowanceInput.focus();
+    }
+
+    budgetForm.addEventListener("submit", calculateBudget);
+    resetBtn.addEventListener("click", resetApp);
+    downloadBtn.addEventListener("click", downloadReport);
+
+    updateStreakDisplay(getStoredNumber(STORAGE_KEYS.streak));
+  </script>
+</body>
+</html>
